@@ -15,6 +15,7 @@ in containers on OKD/OpenShift.
 |---|---|
 | Phone app | SvelteKit in TypeScript, built to static files and installed from the browser |
 | Server | A Go API with PostgreSQL, added later to sync and store sessions. It is never needed to score |
+| Containers | Stateless, one image each for the app and the API, so each is deployed and scaled on its own |
 | Scoring rules | On the phone, in a module that depends on nothing else |
 | What an arrow stores | Its ring and position, never its points. Points are worked out by a scoring system |
 | Saving | The browser's local storage, one entry per session, behind a small `SessionStore` interface |
