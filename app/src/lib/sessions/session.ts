@@ -1,3 +1,4 @@
+import { newId } from '../id.ts';
 import type { Point, Ring } from '../scoring/face.ts';
 import { ringAt } from '../scoring/face.ts';
 import { tally, type ScoringId, type Tally } from '../scoring/systems.ts';
@@ -28,18 +29,14 @@ export interface Session {
 export function newSession(
 	archerId: string,
 	scoring: ScoringId,
-	id: string = crypto.randomUUID(),
+	id: string = newId(),
 	at = new Date()
 ): Session {
 	return { id, archerId, scoring, startedAt: at.toISOString(), finishedAt: null, ends: [] };
 }
 
 /** An arrow at a position on the face, or a miss when there is no position. */
-export function newArrow(
-	position: Point | null,
-	id: string = crypto.randomUUID(),
-	at = new Date()
-): Arrow {
+export function newArrow(position: Point | null, id: string = newId(), at = new Date()): Arrow {
 	return {
 		id,
 		ring: position ? ringAt(position) : 'M',
