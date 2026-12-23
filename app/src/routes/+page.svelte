@@ -3,6 +3,7 @@
 	import { archers } from '#lib/archers.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { log } from '#lib/log.ts';
+	import { formatSetup } from '#lib/ranges/setup.ts';
 	import { sessionTally } from '#lib/sessions/session.ts';
 
 	const current = $derived(log.current && sessionTally(log.current));
@@ -20,24 +21,26 @@
 			<button onclick={() => log.signOut()}>Switch archer</button>
 		</header>
 
-		<a class="shoot" href={resolve('/score')}>
+		<a class="shoot" href={resolve(current ? '/score' : '/start')}>
 			{#if current}
 				<strong>Carry on shooting</strong>
 				{current.total} from {current.arrows}
 				{current.arrows === 1 ? 'arrow' : 'arrows'} so far
 			{:else}
 				<strong>Start a session</strong>
-				Tap the target to score each arrow
+				Choose your range and distance, then score each arrow
 			{/if}
 		</a>
 
 		<h2>Finished sessions</h2>
 		<ul class="history">
-			{#each finished as { id, startedAt, tally } (id)}
+			{#each finished as { id, startedAt, setup, tally } (id)}
 				<li>
 					<a href={resolve('/sessions/[id]', { id })}>
 						<span>{formatDate(startedAt)}</span>
-						<span class="arrows">{tally.arrows} arrows</span>
+						<span class="arrows">
+							{setup ? `${formatSetup(setup)}, ` : ''}{tally.arrows} arrows
+						</span>
 						<strong>{tally.total}</strong>
 					</a>
 				</li>
@@ -98,10 +101,12 @@
 		text-decoration: none;
 	}
 	.arrows {
+		overflow-wrap: anywhere;
 		color: var(--muted);
 	}
 	.history strong {
 		grid-row: 1 / 3;
+		padding-left: 0.75rem;
 		grid-column: 2;
 		font-size: 1.5rem;
 		font-variant-numeric: tabular-nums;

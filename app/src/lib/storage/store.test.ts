@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { homeRange } from '../ranges/range.ts';
 import { newArrow, newSession, recordArrow } from '../sessions/session.ts';
 import { fakeStorage } from '../testing/fake-storage.ts';
 import { browserStore } from './store.ts';
@@ -6,7 +7,12 @@ import { browserStore } from './store.ts';
 describe('browserStore', () => {
 	let storage: Storage;
 	const session = recordArrow(
-		newSession('tony', 'five-zone', 'session-1'),
+		newSession(
+			'tony',
+			'five-zone',
+			{ range: homeRange, distance: { value: 20, unit: 'yards' } },
+			'session-1'
+		),
 		newArrow({ x: 0.1, y: -0.2 })
 	);
 
@@ -25,6 +31,14 @@ describe('browserStore', () => {
 		store.save(recordArrow(session, newArrow(null)));
 		expect(store.list()).toHaveLength(1);
 		expect(store.list()[0].ends.flat()).toHaveLength(2);
+	});
+
+	it('still reads sessions scored before ranges and distances were recorded', () => {
+		const older = { ...session };
+		delete older.setup;
+		const store = browserStore(storage);
+		store.save(older);
+		expect(store.list()).toEqual([older]);
 	});
 
 	it('removes a session', () => {

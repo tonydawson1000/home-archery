@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { homeRange } from '../ranges/range.ts';
+import type { Setup } from '../ranges/setup.ts';
 import {
 	endTally,
 	finishSession,
@@ -18,13 +20,15 @@ function shoot(session: Session, arrows: number): Session {
 	return session;
 }
 
-const open = () => newSession('becky', 'five-zone', 'session-1', started);
+const setup: Setup = { range: homeRange, distance: { value: 20, unit: 'yards' } };
+const open = () => newSession('becky', 'five-zone', setup, 'session-1', started);
 
 describe('a new session', () => {
 	it('belongs to one archer and has no ends', () => {
 		expect(open()).toEqual({
 			id: 'session-1',
 			archerId: 'becky',
+			setup,
 			scoring: 'five-zone',
 			startedAt: '2027-03-06T10:00:00.000Z',
 			finishedAt: null,

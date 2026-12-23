@@ -15,9 +15,16 @@ async function signIn(page: Page, name: string) {
 	await page.getByRole('button', { name }).click();
 }
 
+/** Starts a session with whatever range and distance the app suggests. */
+async function start(page: Page) {
+	await page.getByRole('link', { name: 'Start a session' }).click();
+	await page.getByRole('button', { name: 'Start shooting' }).click();
+	await expect(page.getByTestId('target')).toBeVisible();
+}
+
 test('scores an end, moves on to the next and finishes', async ({ page }) => {
 	await signIn(page, 'Tony');
-	await page.getByRole('link', { name: 'Start a session' }).click();
+	await start(page);
 
 	for (const x of [0, 0.3, 0.5, 0.7, 0.9]) await tapTarget(page, x);
 	await page.getByRole('button', { name: 'Miss' }).click();
@@ -52,7 +59,8 @@ test('works in flight mode, including closing and reopening the app', async ({ p
 
 	const offline = await context.newPage();
 	await page.close();
-	await offline.goto('/score');
+	await offline.goto('/');
+	await start(offline);
 	await tapTarget(offline, 0);
 	await tapTarget(offline, 0.3);
 	await offline.close();
@@ -62,14 +70,62 @@ test('works in flight mode, including closing and reopening the app', async ({ p
 	await expect(reopened.getByTestId('session-total')).toHaveText('16');
 });
 
+test('suggests Aequus at 20 yards, and takes a new indoor range offline', async ({
+	page,
+	context
+}) => {
+	await signIn(page, 'Becky');
+	await page.evaluate(async () => {
+		await navigator.serviceWorker.ready;
+	});
+	await context.setOffline(true);
+
+	// Nothing can be scored before the range and distance are known.
+	await page.goto('/score');
+	await expect(page.getByRole('radio', { name: 'Aequus Outdoor' })).toBeChecked();
+	await expect(page.getByRole('radio', { name: '20 yards' })).toBeChecked();
+
+	await page.getByRole('button', { name: 'Add a range' }).click();
+	await page.getByLabel('Name of the range').fill('Village hall');
+	await page.getByText('Indoor', { exact: true }).click();
+	await page.getByRole('button', { name: 'Save range' }).click();
+	await expect(page.getByRole('radio', { name: 'Village hall Indoor' })).toBeChecked();
+	await expect(page.getByRole('radio', { name: '70 metres' })).toHaveCount(0);
+
+	await page.getByText('18', { exact: true }).click();
+	await page.getByRole('button', { name: 'Start shooting' }).click();
+	await expect(page.getByLabel('Scoring')).toHaveValue('ten-zone');
+	await tapTarget(page, 0.15);
+
+	// A wrong choice can be put right part-way through.
+	await page.getByRole('link', { name: 'Change range or distance' }).click();
+	await page.getByRole('button', { name: 'Another distance' }).click();
+	await page.getByLabel('Another distance').fill('15');
+	await page.getByRole('button', { name: 'Use' }).click();
+	await expect(page.getByRole('radio', { name: '15 yards' })).toBeChecked();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByTestId('session-total')).toHaveText('9');
+
+	await page.getByRole('button', { name: 'Finish session' }).click();
+	await page.getByRole('button', { name: 'Finish', exact: true }).click();
+	await expect(page.getByText('Village hall (indoor), 15 yards')).toBeVisible();
+
+	// The next session goes back to the usual range, with the new one still listed.
+	await page.getByRole('link', { name: 'Home' }).click();
+	await page.getByRole('link', { name: 'Start a session' }).click();
+	await expect(page.getByRole('radio', { name: 'Aequus Outdoor' })).toBeChecked();
+	await page.getByText('Village hall').click();
+	await expect(page.getByRole('radio', { name: '15 yards' })).toBeChecked();
+});
+
 test('each archer sees only their own arrows on a shared phone', async ({ page }) => {
 	await signIn(page, 'Tony');
-	await page.getByRole('link', { name: 'Start a session' }).click();
+	await start(page);
 	await tapTarget(page, 0);
 	await page.getByRole('link', { name: 'Home' }).click();
 	await page.getByRole('button', { name: 'Switch archer' }).click();
 
 	await page.getByRole('button', { name: 'Becky' }).click();
-	await page.getByRole('link', { name: 'Start a session' }).click();
+	await start(page);
 	await expect(page.getByTestId('session-total')).toHaveText('0');
 });

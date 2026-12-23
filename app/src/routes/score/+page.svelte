@@ -7,6 +7,7 @@
 	import type { Point } from '#lib/scoring/face.ts';
 	import { scoringIds, scoringSystems, type ScoringId } from '#lib/scoring/systems.ts';
 	import { log } from '#lib/log.ts';
+	import { formatDistance } from '#lib/ranges/distance.ts';
 	import { ARROWS_PER_END, endTally, isEndFull, sessionTally } from '#lib/sessions/session.ts';
 
 	const session = $derived(log.current);
@@ -44,6 +45,14 @@
 <main>
 	<header>
 		<a href={resolve('/')}>Home</a>
+		<a class="setup" href={resolve('/start')} aria-label="Change range or distance">
+			{#if log.setup}
+				<span class="range">{log.setup.range.name}</span>
+				<span>{formatDistance(log.setup.distance)}</span>
+			{:else}
+				<span>Add range and distance</span>
+			{/if}
+		</a>
 		<strong>{log.archer?.name}</strong>
 	</header>
 
@@ -84,7 +93,7 @@
 				onchange={(event) => log.setScoring(event.currentTarget.value as ScoringId)}
 			>
 				{#each scoringIds as id (id)}
-					<option value={id}>{scoringSystems[id].name} ({scoringSystems[id].usedFor})</option>
+					<option value={id}>{scoringSystems[id].name} ({scoringSystems[id].scores})</option>
 				{/each}
 			</select>
 		</label>
@@ -109,9 +118,20 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 1rem;
 	}
 	header a {
 		padding-block: 0.5rem;
+	}
+	.setup {
+		display: flex;
+		gap: 0.5rem;
+		min-width: 0;
+		white-space: nowrap;
+	}
+	.range {
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.totals {
 		display: grid;

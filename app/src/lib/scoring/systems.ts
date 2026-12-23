@@ -3,7 +3,8 @@ import type { Ring } from './face.ts';
 /** Turns the ring an arrow hit into points. Add a system here to support a new way of scoring. */
 export interface ScoringSystem {
 	name: string;
-	usedFor: string;
+	/** The points a hit can score, for telling the systems apart. */
+	scores: string;
 	points(ring: Ring): number;
 	/** What goes on the scoresheet for this ring. */
 	label(ring: Ring): string;
@@ -26,14 +27,14 @@ const isGold = (ring: Ring) => tenZonePoints(ring) >= 9;
 export const scoringSystems = {
 	'five-zone': {
 		name: '5-zone',
-		usedFor: 'yards',
+		scores: '9 to 1',
 		points: fiveZonePoints,
 		label: (ring) => (ring === 'M' ? 'M' : String(fiveZonePoints(ring))),
 		isGold
 	},
 	'ten-zone': {
 		name: '10-zone',
-		usedFor: 'metres',
+		scores: '10 to 1',
 		points: tenZonePoints,
 		label: (ring) => ring,
 		isGold
