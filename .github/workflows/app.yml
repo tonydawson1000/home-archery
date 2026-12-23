@@ -1,0 +1,54 @@
+# Tests the phone app on every pull request (ADR-0002).
+# Required by the `main` ruleset (.github/rulesets/main.json): job names are the status check names,
+# so these jobs always run, even when a pull request doesn't touch the app.
+name: app
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: make app-install
+      - run: make app-check
+      - name: Install Safari's engine
+        working-directory: app
+        run: npx playwright install --with-deps webkit
+      - name: Test at phone size in Chrome and Safari's engine
+        run: npm --prefix app run test:e2e
+
+  container:
+    name: App container
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make app-image
+      - name: Starts as a random non-root user with a read-only disk, as on OpenShift
+        run: |
+          trap 'podman logs app' ERR
+          podman run -d --name app --user 54321:0 --read-only --tmpfs /tmp \
+            --cap-drop=ALL --security-opt=no-new-privileges -p 8080:8080 home-archery-app
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/healthz
+          curl --fail --silent --show-error http://127.0.0.1:8080/score | grep -q manifest.webmanifest

@@ -1,0 +1,79 @@
+:root {
+	--ground: #f3f5f1;
+	--ink: #101c18;
+	--muted: #4a5a53;
+	--line: #a9b5ae;
+	--face-white: #fff;
+	--face-black: #1c1c1c;
+	--face-blue: #3fb4e6;
+	--face-red: #f0524f;
+	--face-gold: #ffdf3a;
+
+	color-scheme: light;
+	color: var(--ink);
+	background: var(--ground);
+	font-family: system-ui, sans-serif;
+	line-height: 1.4;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+	margin: 0;
+}
+
+ul {
+	padding: 0;
+	list-style: none;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	min-height: 3rem;
+	padding: 0.5rem 1rem;
+	border: 2px solid var(--ink);
+	border-radius: 0.6rem;
+	color: inherit;
+	background: transparent;
+	font: inherit;
+	font-weight: 600;
+	touch-action: manipulation;
+	cursor: pointer;
+}
+
+button.primary {
+	color: #fff;
+	background: var(--ink);
+}
+
+button:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+:focus-visible {
+	outline: 3px solid var(--face-blue);
+	outline-offset: 2px;
+}
+
+main {
+	max-width: 32rem;
+	min-height: 100dvh;
+	margin-inline: auto;
+	padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+}

@@ -1,5 +1,5 @@
 # Quality gates for every commit (and `make lint`). pre-commit installs every tool these hooks need.
-# Add checks for the app's languages here once they are chosen.
+# The app hook needs `make app-install` first.
 #
 # `make hooks` installs BOTH the pre-commit and commit-msg hooks (default_install_hook_types).
 # Commit types/scopes are also listed in .github/workflows/pr-checks.yml and docs/contributing.md:
@@ -50,3 +50,12 @@ repos:
           - ci
           - chore
           - revert
+
+  - repo: local
+    hooks:
+      - id: app-lint
+        name: app lint (prettier + eslint)
+        entry: npm --prefix app run lint
+        language: system
+        files: ^app/
+        pass_filenames: false

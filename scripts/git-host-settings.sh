@@ -34,7 +34,8 @@ Desired:
   squash commit      title = PR title, message = blank
   branches           deleted automatically after merge
   ruleset 'main'     .github/rulesets/main.json (PR required, squash only, signed commits,
-                     linear history, no force-push/deletion, checks "PR title" + "Changelog")
+                     linear history, no force-push/deletion, checks "PR title", "Changelog",
+                     "App" + "App container")
 EOF
 
 if [[ "${APPLY:-}" != "1" ]]; then
