@@ -45,6 +45,9 @@ OpenShift Route with TLS. Then open the address and add it to the home screen **
 
 Open it once with a signal, and it will start without one from then on.
 
+To try it at home first, open the container's plain `http://` address on the same Wi-Fi. Scoring works, but the app needs
+the network to start, and those scores stay with that address, so treat them as throwaway.
+
 ## How it is laid out
 
 ```text
