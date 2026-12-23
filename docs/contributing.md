@@ -17,7 +17,8 @@ How changes get to `main`. The rationale is in [ADR-0001](adr/0001-git-workflow.
    ```
 
    Add the public key to GitHub as a **Signing Key** (Settings → SSH and GPG keys).
-4. In the repo: `make hooks`.
+4. Node 22.17 or later, and Podman for `make app-image`.
+5. In the repo: `make hooks` and `make app-install`.
 
 ## The flow
 
@@ -81,6 +82,7 @@ The settings are code, in `.github/rulesets/main.json` and `scripts/git-host-set
 |---|---|
 | Pull request required, squash merge only | No direct pushes; one commit per PR |
 | Required checks: **PR title**, **Changelog** | Conventional title, and `CHANGELOG.md` already includes it |
+| Required checks: **App**, **App container** | The app passes lint, type checks, unit tests and phone-size browser tests, and its container runs |
 | Signed commits | Unsigned commits are rejected |
 | Linear history, no force push, no deletion | History can't be rewritten |
 | No bypass | Applies to admins too |

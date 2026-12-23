@@ -1,0 +1,13 @@
+# Builds the phone app and serves it as static files. Runs under OpenShift's default security
+# rules: any user ID, no root, no extra privileges, port 8080.
+FROM docker.io/library/node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --ignore-scripts
+COPY . .
+RUN npm run build
+
+FROM docker.io/nginxinc/nginx-unprivileged:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 8080

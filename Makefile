@@ -1,7 +1,7 @@
 # home-archery: single entry point. Run `make help` for targets.
 
 .DEFAULT_GOAL := help
-.PHONY: help hooks lint changelog changelog-check git-host-settings
+.PHONY: help hooks lint changelog changelog-check git-host-settings app-install app-dev app-check app-e2e app-image
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make <target>\n\n"} \
@@ -21,3 +21,18 @@ changelog-check: ## Fail if CHANGELOG.md is out of date (what the PR check runs)
 
 git-host-settings: ## Show GitHub merge settings + main protection (APPLY=1 to apply)
 	@APPLY=$(APPLY) scripts/git-host-settings.sh
+
+app-install: ## Install the phone app's dependencies
+	@npm --prefix app ci
+
+app-dev: ## Run the phone app locally with live reload
+	@npm --prefix app run dev
+
+app-check: ## Lint, type-check and unit-test the phone app
+	@npm --prefix app run lint && npm --prefix app run check && npm --prefix app test
+
+app-e2e: ## Test the built app at phone size in Chrome, including offline
+	@npm --prefix app run test:e2e -- --project=android
+
+app-image: ## Build the phone app's container image
+	@podman build -t home-archery-app app
