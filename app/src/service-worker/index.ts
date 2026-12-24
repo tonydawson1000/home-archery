@@ -2,14 +2,18 @@ import { version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
 import { self } from '$app/service-worker';
 
+// Where the app lives: '/' in the container, '/home-archery/' on GitHub Pages.
+const PAGE = new URL(self.registration.scope).pathname;
+
 /**
  * Keeps a full copy of this version of the app on the phone and always serves that copy, so the
  * app opens at once with no signal or a poor one. A new version downloads in the background and
  * takes over the next time the app is opened.
  */
-const CACHE = `app-${version}`;
-const PAGE = '/';
-const FILES: string[] = [PAGE, ...[...immutable, ...assets].map((file) => `/${file.path}`)];
+// Other apps on the same address share the browser's caches, so only ever tidy up our own.
+const CACHES = `app${PAGE.slice(0, -1)}-`;
+const CACHE = `${CACHES}${version}`;
+const FILES: string[] = [PAGE, ...[...immutable, ...assets].map((file) => PAGE + file.path)];
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -24,7 +28,11 @@ self.addEventListener('activate', (event) => {
 		caches
 			.keys()
 			.then((keys) =>
-				Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+				Promise.all(
+					keys
+						.filter((key) => key.startsWith(CACHES) && key !== CACHE)
+						.map((key) => caches.delete(key))
+				)
 			)
 	);
 });

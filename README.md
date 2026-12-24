@@ -47,6 +47,15 @@ OpenShift Route with TLS. Then open the address and add it to the home screen **
 
 Open it once with a signal, and it will start without one from then on.
 
+### Trial copy
+
+`main` is published to <https://tonydawson1000.github.io/home-archery/> by `.github/workflows/pages.yml` until the app has
+its own server. Anyone can open that page, but nobody can see your scores: they stay on your phone. They also stay with that
+address, so they won't follow you to the self-hosted app.
+
+It needs **Settings, Pages, Source** set to **GitHub Actions** once. To test the app as it runs there, use
+`BASE_PATH=/home-archery make app-e2e`.
+
 To try it at home first, open the container's plain `http://` address on the same Wi-Fi. Scoring works, but the app needs
 the network to start, and those scores stay with that address, so treat them as throwaway.
 

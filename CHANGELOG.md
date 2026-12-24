@@ -5,6 +5,7 @@ by [git-cliff](https://git-cliff.org). **Do not edit by hand.** Run `make change
 
 ## 2026-12
 
+- **feat(deploy):** publish a trial copy on github pages
 - **feat(app):** choose the range and distance for a session
 - **fix(app):** start a session over plain http
 - **feat(app):** score a session by tapping the target, offline

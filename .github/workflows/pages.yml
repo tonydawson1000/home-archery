@@ -1,0 +1,62 @@
+# Publishes a trial copy of the phone app to GitHub Pages: https://tonydawson1000.github.io/home-archery/
+# Phones only install an offline app from a trusted HTTPS address, which Pages provides.
+# Needs Settings > Pages > Source set to "GitHub Actions" once.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: [app/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build trial copy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - run: make app-install
+      - name: Build and test at the address it will have
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: make app-e2e
+      - name: Open the app for every address, not only the home page
+        run: cp app/build/index.html app/build/404.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: app/build
+
+  deploy:
+    name: Publish trial copy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
