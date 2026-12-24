@@ -6,6 +6,8 @@
 	import { formatDate } from '#lib/format.ts';
 	import { scoringSystems } from '#lib/scoring/systems.ts';
 	import { log } from '#lib/log.ts';
+	import { formatDistance } from '#lib/ranges/distance.ts';
+	import { settingNames } from '#lib/ranges/range.ts';
 	import { endTally, sessionTally } from '#lib/sessions/session.ts';
 	import type { PageProps } from './$types';
 
@@ -27,6 +29,12 @@
 
 	{#if session && summary}
 		<h1>{log.archer?.name}, {formatDate(session.startedAt)}</h1>
+		{#if session.setup}
+			<p>
+				{session.setup.range.name} ({settingNames[session.setup.range.setting].toLowerCase()}),
+				{formatDistance(session.setup.distance)}
+			</p>
+		{/if}
 		<p class="total" data-testid="total">{summary.total}</p>
 		<p>
 			Arrows {summary.arrows}, hits {summary.hits}, golds {summary.golds}.

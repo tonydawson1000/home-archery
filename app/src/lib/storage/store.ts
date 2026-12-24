@@ -1,3 +1,4 @@
+import { isSetup } from '../ranges/setup.ts';
 import { isRing } from '../scoring/face.ts';
 import { isScoringId } from '../scoring/systems.ts';
 import type { Session } from '../sessions/session.ts';
@@ -53,6 +54,7 @@ function isSession(value: Session): boolean {
 		typeof value.archerId === 'string' &&
 		typeof value.startedAt === 'string' &&
 		isScoringId(value.scoring) &&
+		(value.setup === undefined || isSetup(value.setup)) &&
 		value.ends.every((end) => end.every((arrow) => isRing(arrow.ring)))
 	);
 }

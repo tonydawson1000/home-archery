@@ -1,4 +1,5 @@
 import { newId } from '../id.ts';
+import type { Setup } from '../ranges/setup.ts';
 import type { Point, Ring } from '../scoring/face.ts';
 import { ringAt } from '../scoring/face.ts';
 import { tally, type ScoringId, type Tally } from '../scoring/systems.ts';
@@ -20,6 +21,8 @@ export interface Arrow {
 export interface Session {
 	id: string;
 	archerId: string;
+	/** Missing from sessions scored before the app asked for a range and distance. */
+	setup?: Setup;
 	scoring: ScoringId;
 	startedAt: string;
 	finishedAt: string | null;
@@ -29,10 +32,11 @@ export interface Session {
 export function newSession(
 	archerId: string,
 	scoring: ScoringId,
+	setup: Setup,
 	id: string = newId(),
 	at = new Date()
 ): Session {
-	return { id, archerId, scoring, startedAt: at.toISOString(), finishedAt: null, ends: [] };
+	return { id, archerId, setup, scoring, startedAt: at.toISOString(), finishedAt: null, ends: [] };
 }
 
 /** An arrow at a position on the face, or a miss when there is no position. */

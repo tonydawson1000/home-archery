@@ -5,9 +5,11 @@ Self-hosted on OKD/OpenShift.
 
 ## What works today
 
-Choose your archer, tap the target where each arrow landed, and see your end and session totals. It all runs on the
+Choose your archer, range and distance, tap the target where each arrow landed, and see your end and session totals. It all runs on the
 phone, so it works in flight mode, and every arrow is saved as you tap it.
 
+- Starts at Aequus, outdoors. Add other ranges, indoor or outdoor, on the phone.
+- Standard recurve distances in yards and metres, or type your own. The usual scoring for the distance is picked for you.
 - Six arrows per end, as many ends as you like, with undo.
 - 5-zone scoring (yards) or 10-zone (metres). Switching rescores the same arrows.
 - Finished sessions keep a scorecard.
@@ -52,6 +54,7 @@ the network to start, and those scores stay with that address, so treat them as 
 
 ```text
 app/src/lib/scoring/     Target face and scoring rules. No other module's code is used here
+app/src/lib/ranges/      Ranges, standard distances, and the usual scoring for each
 app/src/lib/sessions/    Ends, arrows, undo, finishing, and who is scoring
 app/src/lib/storage/     Saving on the phone
 app/src/lib/components/  Target, score chips, dialogs
