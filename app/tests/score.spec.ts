@@ -11,7 +11,7 @@ async function tapTarget(page: Page, x: number, y = 0) {
 }
 
 async function signIn(page: Page, name: string) {
-	await page.goto('/');
+	await page.goto('./');
 	await page.getByRole('button', { name }).click();
 }
 
@@ -59,14 +59,14 @@ test('works in flight mode, including closing and reopening the app', async ({ p
 
 	const offline = await context.newPage();
 	await page.close();
-	await offline.goto('/');
+	await offline.goto('./');
 	await start(offline);
 	await tapTarget(offline, 0);
 	await tapTarget(offline, 0.3);
 	await offline.close();
 
 	const reopened = await context.newPage();
-	await reopened.goto('/score');
+	await reopened.goto('score');
 	await expect(reopened.getByTestId('session-total')).toHaveText('16');
 });
 
@@ -81,7 +81,7 @@ test('suggests Aequus at 20 yards, and takes a new indoor range offline', async 
 	await context.setOffline(true);
 
 	// Nothing can be scored before the range and distance are known.
-	await page.goto('/score');
+	await page.goto('score');
 	await expect(page.getByRole('radio', { name: 'Aequus Outdoor' })).toBeChecked();
 	await expect(page.getByRole('radio', { name: '20 yards' })).toBeChecked();
 
